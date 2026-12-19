@@ -11,9 +11,11 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 from pr_metadata import (
     event_pr_number,
+    main,
     prepare_snapshot,
     read_snapshot,
     validate_metadata,
@@ -103,6 +105,12 @@ class PrMetadataTests(unittest.TestCase):
             read_snapshot(snapshot, self.root)
         with self.assertRaises(ValueError):
             read_snapshot(self.root.parent / "metadata.json", self.root)
+
+    def test_native_windows_is_rejected_before_metadata_transport(self) -> None:
+        """The action must fail closed where POSIX no-follow opening is unavailable."""
+        with patch("pr_metadata.sys.platform", "win32"):
+            with self.assertRaisesRegex(ValueError, "only on Linux and macOS"):
+                main()
 
     def test_metadata_must_be_bounded_json_object(self) -> None:
         """Large files and non-object responses do not produce action outputs."""

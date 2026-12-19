@@ -7,10 +7,17 @@ import json
 import os
 import re
 import stat
+import sys
 import tempfile
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
+
+
+def require_supported_platform() -> None:
+    """Reject platforms without the POSIX primitives used for safe snapshot opening."""
+    if sys.platform not in {"linux", "darwin"}:
+        raise ValueError("PR metadata snapshots are supported only on Linux and macOS")
 
 
 def validate_repository(value: str) -> str:
@@ -93,6 +100,7 @@ def validate_metadata(metadata: Mapping[str, Any], repository: str) -> dict[str,
 
 def read_snapshot(snapshot: Path, runner_temp: Path) -> Mapping[str, Any]:
     """Read bounded regular-file metadata without following a replacement symlink."""
+    require_supported_platform()
     root = runner_temp.resolve(strict=True)
     parent = snapshot.parent.resolve(strict=True)
     if snapshot.name != "metadata.json" or parent == root or not parent.is_relative_to(root):
@@ -125,6 +133,7 @@ def write_outputs(output_path: Path, outputs: Mapping[str, str]) -> None:
 
 def main() -> None:
     """Prepare the API handoff or validate the already-fetched metadata snapshot."""
+    require_supported_platform()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prepare", action="store_true")
     args = parser.parse_args()

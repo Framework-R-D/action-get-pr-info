@@ -29,6 +29,10 @@ All outputs come from one validated PR API snapshot. Missing/deleted head reposi
 
 Policy and its tests use Python 3.12 or newer and the standard library. The small inline `github-script` step only performs the existing authenticated SDK request and writes its head/base metadata into an invocation-unique private runner-temporary file. Python validates that bounded regular-file snapshot before publishing outputs, then removes the metadata file. Python runs in isolated mode to ignore target-controlled import configuration. The other retained JavaScript step only adds the existing comment reaction; neither step owns snapshot policy, and no standalone Node test suite is required for this policy.
 
+## Supported platforms
+
+The action supports Linux and macOS runners with Python 3.12 or newer. Native Windows runners are rejected before the API request because safe snapshot opening relies on POSIX `O_NOFOLLOW` and `O_NONBLOCK` semantics.
+
 ## License
 
 [Apache 2.0](LICENSE)
